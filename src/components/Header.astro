@@ -1,0 +1,51 @@
+---
+import { svgWordmarkSmall } from './Svg';
+const { page } = Astro.props as { page: string };
+const nav = [
+  { href: '/shop/', label: 'Shop', key: 'shop' },
+  { href: '/#spectrum', label: 'The scale', key: 'scale' },
+  { href: '/about/', label: 'About', key: 'about' },
+];
+---
+<header class="site-header" data-header>
+  <a class="brand" href="/" aria-label="Ironbow, home"><Fragment set:html={svgWordmarkSmall} /></a>
+  <nav class="nav" aria-label="Primary">
+    <ul>
+      {nav.map((n) => (
+        <li><a href={n.href} aria-current={page === n.key || (page === 'product' && n.key === 'shop') ? 'page' : undefined} data-nav={n.key}>{n.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <!-- Desktop: tools sit top right. Mobile (<=820px): this group becomes the bottom dock,
+       in thumb reach, with Cart as the primary action on the right. -->
+  <div class="header-tools" data-dock>
+    <a class="dock-link" href="/shop/" aria-current={page === 'shop' || page === 'product' ? 'page' : undefined}>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1"/></svg>
+      <span>Shop</span>
+    </a>
+    <a class="dock-link" href="/#spectrum">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15a7 7 0 0 1 14 0"/><path d="M10 15l3.2-4.6"/><circle cx="10" cy="15" r="1.2"/></svg>
+      <span>Scale</span>
+    </a>
+    <button class="ir-toggle" type="button" aria-pressed="false" data-ir-toggle title="View the bottles in infrared">
+      <span class="dot" aria-hidden="true"></span><span class="label">Infrared</span><span class="sr-only"> view</span>
+    </button>
+    <a class="cart-link" href="/cart/" data-cart-open>
+      <span>Cart</span><span class="cart-count" data-cart-count aria-label="0 items">0</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="menu-toggle__icon" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav aria-label="Mobile">
+    <ul>
+      <li><a href="/shop/">Shop</a></li>
+      <li><a href="/#spectrum">The scale</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/cart/">Cart</a></li>
+    </ul>
+  </nav>
+  <p class="mono">Concept project by Adrocity Studios</p>
+</div>

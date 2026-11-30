@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Nothing here" description="This page reads 0°." page="notfound" tone="dark" noindex>
+  <section class="nf above" aria-labelledby="nf-title" data-tone-section="dark">
+    <p class="mono nf__read" aria-hidden="true"><span data-nf-temp>0.0</span>° / No heat signature detected</p>
+    <h1 class="display nf__title" id="nf-title">
+      <span class="split-line"><span>This page</span></span>
+      <span class="split-line"><span><em>reads 0°.</em></span></span>
+    </h1>
+    <p class="lede">We scanned the whole room. Nothing warm here, just cold air and a link that went nowhere.</p>
+    <div class="nf__ctas">
+      <a class="btn" href="/shop/">Find some heat <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="link" href="/">Home</a>
+    </div>
+  </section>
+</Base>

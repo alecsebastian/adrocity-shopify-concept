@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { sauces } from '../data/products';
+---
+<Base title="About" description="How Ironbow works: a thermal camera, six weeks of fermentation and five readings on one scale. A concept brand by Adrocity Studios." page="about">
+  <section class="about-hero page-top wrap" aria-labelledby="about-title">
+    <p class="eyebrow">About</p>
+    <h1 class="display about-title" id="about-title">
+      <span class="split-line"><span>It started with</span></span>
+      <span class="split-line"><span>a borrowed camera.</span></span>
+    </h1>
+    <div class="about-intro">
+      <p class="lede">A heating engineer pointed a thermal camera at a pan of fermenting habaneros, saw them glowing on the screen, and never gave the camera back.</p>
+      <div class="prose">
+        <p>Thermal cameras turn heat into colour. Most of them use the same colour map, called ironbow: black, then violet, magenta, red, orange, amber and finally white where it is hottest. It is the most honest way we know to describe a hot sauce, so we built the whole brand on it.</p>
+        <p>Every batch is read before bottling. The reading names the sauce, sets the colour of the wax and goes on the label as the heat signature, the thermal image of that batch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scale-band" aria-labelledby="scale-title" data-tone-section="dark">
+    <div class="wrap">
+      <p class="eyebrow">The Ironbow scale</p>
+      <h2 class="display scale-band__title" id="scale-title">Hotter than red <em>is white.</em></h2>
+      <p class="lede">The hottest sauce wears white wax. It surprises people every time, and it is simply what the camera shows.</p>
+    </div>
+    <ol class="scale-row" data-scale-row>
+      {sauces.map((s) => (
+        <li style={`--c:${s.colour}`}>
+          <a href={`/shop/${s.slug}/`}>
+            <div class="scale-row__stage" data-about-anchor={s.slug}>
+              <img class="still" src={`/stills/${s.slug}.webp`} alt="" width="300" height="600" loading="lazy" />
+            </div>
+            <span class="scale-row__bar" aria-hidden="true"></span>
+            <span class="temp scale-row__deg">{s.reading}°</span>
+            <span class="scale-row__name">{s.name}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="about-process wrap" id="process" aria-labelledby="ap-title" data-tone-section="light">
+    <h2 class="display ap-title" id="ap-title">What happens <em>in six weeks</em></h2>
+    <dl class="ap-list">
+      <div class="reveal"><dt class="mono">Week 0</dt><dd><strong>Chillies arrive ripe.</strong> Two small growers, picked the week we ferment. Stems off, nothing else.</dd></div>
+      <div class="reveal"><dt class="mono">Weeks 1 to 6</dt><dd><strong>Stoneware crocks, under brine.</strong> Lactic fermentation softens the burn, deepens the fruit and brings a natural tang.</dd></div>
+      <div class="reveal"><dt class="mono">Week 6</dt><dd><strong>Blend and read.</strong> Each batch is blended with its supporting ingredients, then read under the thermal camera.</dd></div>
+      <div class="reveal"><dt class="mono">Bottling day</dt><dd><strong>Fill, cap, dip.</strong> 150 ml flint glass woozy bottles, sealed in wax the colour of their reading. Every seal is dipped by hand.</dd></div>
+    </dl>
+  </section>
+
+  <section class="about-note wrap" id="credits" aria-labelledby="credits-title" data-tone-section="light">
+    <div class="about-note__grid">
+      <div>
+        <p class="eyebrow">The fine print</p>
+        <h2 class="display" id="credits-title">A concept, <em>honestly labelled.</em></h2>
+      </div>
+      <div class="prose">
+        <p>Ironbow is a fictional brand created by Adrocity Studios as portfolio work. The sauces, people and kitchen are invented. There are no reviews, press mentions or sales numbers on this site because there have been no sales.</p>
+        <p>Everything you see is drawn in real time: the bottles, glass, labels and wax are generated in the browser with Three.js. No product photography was used.</p>
+        <p class="mono credits">Type: Kalnia (Frida Medrano), Martian Mono (Evil Martians), Host Grotesk (Element Type), all SIL Open Font License. Code: Three.js, GSAP, Lenis, Astro.</p>
+      </div>
+    </div>
+  </section>
+</Base>

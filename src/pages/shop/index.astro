@@ -1,0 +1,176 @@
+---
+
+import Base from '../../layouts/Base.astro';
+
+import { sauces, bundle, money } from '../../data/products';
+
+---
+
+<Base title="Shop the spectrum" description="Five small-batch fermented hot sauces on the Ironbow scale, from Cold Open at 18° to White Hot at 99°, plus the Full Spectrum set." page="shop">
+
+  <section class="shop page-top wrap" aria-labelledby="shop-title">
+
+    <header class="shop__head">
+
+      <p class="eyebrow">Shop</p>
+
+      <h1 class="display shop__title" id="shop-title"><span class="split-line"><span>The spectrum</span></span></h1>
+
+      <p class="lede">Five sauces, ordered by reading. Pick a point on the scale, or take all five and work your way up.</p>
+
+    </header>
+
+
+
+    <div class="toolbar">
+
+      <div class="filters" role="group" aria-label="Filter by heat">
+
+        <button type="button" class="chip filter is-on" data-filter="all" aria-pressed="true">All</button>
+
+        {sauces.map((s) => (
+
+          <button type="button" class="chip filter" data-filter={s.level} aria-pressed="false" style={`--c:${s.colour}`}>
+
+            <span class="swatch" aria-hidden="true"></span>{s.reading}°<span class="sr-only"> {s.name}</span>
+
+          </button>
+
+        ))}
+
+      </div>
+
+      <label class="sort mono">
+
+        <span>Sort</span>
+
+        <select data-sort>
+
+          <option value="cool">Coolest first</option>
+
+          <option value="hot">Hottest first</option>
+
+          <option value="price">Price, low to high</option>
+
+        </select>
+
+      </label>
+
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-results></p>
+
+
+
+    <ul class="grid" data-grid>
+
+      {sauces.map((s) => (
+
+        <li class="card" data-slug={s.slug} data-level={s.level} data-reading={s.reading} data-price={s.price} style={`--c:${s.colour}`}>
+
+          <a class="card__link" href={`/shop/${s.slug}/`} aria-labelledby={`card-${s.slug}`}>
+
+            <div class="card__stage" data-card-anchor={s.slug}>
+
+              <span class="card__reading temp" aria-hidden="true">{s.reading}°</span>
+
+              <img class="still" src={`/stills/${s.slug}.webp`} alt="" width="600" height="1200" loading="lazy" />
+
+            </div>
+
+            <div class="card__info">
+
+              <p class="mono card__no">No. {s.no} <span aria-hidden="true">/</span> Heat {s.level} of 5</p>
+
+              <h2 class="display card__name" id={`card-${s.slug}`}>{s.name}</h2>
+
+              <p class="card__tag">{s.tagline}</p>
+
+            </div>
+
+          </a>
+
+          <div class="card__foot">
+
+            <span class="scale" style={`--c:${s.colour}`} aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i class={n <= s.level ? 'on' : ''}></i>)}</span>
+
+            <span class="num card__price">{money(s.price)}</span>
+
+            <button type="button" class="btn btn--small" data-add={s.slug}>
+
+              <span class="btn-label"><span>Add</span><span aria-hidden="true">Added</span></span><span class="sr-only"> {s.name} to cart</span>
+
+            </button>
+
+          </div>
+
+        </li>
+
+      ))}
+
+      <li class="card card--legend" data-legend aria-labelledby="legend-title">
+
+        <div class="legend">
+
+          <p class="mono legend__eyebrow">How to read it</p>
+
+          <h2 class="display legend__title" id="legend-title">Colour is <em>heat.</em></h2>
+
+          <p class="legend__body">The wax and the number tell you the same thing: where the sauce sits on the scale our thermal camera sees. Violet is gentle. White is not.</p>
+
+          <ol class="legend__bar" aria-label="The Ironbow scale">
+
+            {sauces.map((s) => <li style={`--c:${s.colour}`}><span class="temp">{s.reading}°</span><span class="mono">{s.name}</span></li>)}
+
+          </ol>
+
+        </div>
+
+      </li>
+
+      <li class="card card--bundle" data-slug={bundle.slug} data-level="0" data-reading="58" data-price={bundle.price}>
+
+        <a class="card__link" href={`/shop/${bundle.slug}/`} aria-labelledby="card-bundle">
+
+          <div class="card__stage card__stage--wide">
+
+            <img src="/stills/full-spectrum.webp" alt="All five Ironbow bottles in a row, from violet to white wax" width="1200" height="600" loading="lazy" />
+
+          </div>
+
+          <div class="card__info">
+
+            <p class="mono card__no">The set <span aria-hidden="true">/</span> {bundle.volume}</p>
+
+            <h2 class="display card__name" id="card-bundle">{bundle.name}</h2>
+
+            <p class="card__tag">{bundle.tagline}</p>
+
+          </div>
+
+        </a>
+
+        <div class="card__foot">
+
+          <span class="mono card__save">Save {money(bundle.compareAt - bundle.price)}</span>
+
+          <span class="num card__price">{money(bundle.price)}</span>
+
+          <button type="button" class="btn btn--small" data-add={bundle.slug}>
+
+            <span class="btn-label"><span>Add</span><span aria-hidden="true">Added</span></span><span class="sr-only"> the Full Spectrum set to cart</span>
+
+          </button>
+
+        </div>
+
+      </li>
+
+    </ul>
+
+    <p class="mono shop__note">Concept store. Products are fictional and nothing ships.</p>
+
+  </section>
+
+</Base>
+

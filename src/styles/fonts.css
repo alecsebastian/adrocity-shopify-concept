@@ -1,0 +1,31 @@
+/* Self-hosted, SIL Open Font License. Sources and licences: CREDITS.md, /licenses */
+@font-face {
+  font-family: 'Kalnia';
+  font-style: normal;
+  font-weight: 100 700;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url('/fonts/kalnia.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url('/fonts/martian-mono.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/host-grotesk.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: italic;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/host-grotesk-italic.woff2') format('woff2');
+}

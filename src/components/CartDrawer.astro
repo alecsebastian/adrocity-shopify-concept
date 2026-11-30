@@ -1,0 +1,21 @@
+---
+---
+<div class="drawer" data-drawer aria-hidden="true">
+  <div class="drawer__scrim" data-drawer-close></div>
+  <section class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+    <header class="drawer__head">
+      <h2 id="drawer-title">Your cart</h2>
+      <button class="icon-btn" type="button" data-drawer-close aria-label="Close cart">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" /></svg>
+      </button>
+    </header>
+    <div class="drawer__body" data-cart-lines></div>
+    <footer class="drawer__foot" data-cart-foot>
+      <div class="sum-row"><span class="mono">Cart heat</span><span class="mono" data-cart-heat-label>0°</span></div>
+      <div class="drawer__heat" aria-hidden="true"><span data-cart-heat></span></div>
+      <div class="sum-row"><span class="mono">Subtotal</span><span class="num" data-cart-subtotal>$0</span></div>
+      <a class="btn btn--block" href="/checkout/" data-checkout-link>Demo checkout <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="link" href="/cart/" style="justify-self:center">View full cart</a>
+    </footer>
+  </section>
+</div>

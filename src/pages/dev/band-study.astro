@@ -1,0 +1,38 @@
+---
+// Dev-only: neck band texture for the Blender bottle study (stripped from builds).
+import '../../styles/fonts.css';
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Band study</title></head>
+  <body style="margin:0;background:#333">
+    <canvas id="c"></canvas>
+    <script>
+      const W = 2048, H = 200;
+      const cv = document.getElementById('c') as HTMLCanvasElement;
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d')!;
+      await document.fonts.load('500 40px "Martian Mono"');
+      ctx.fillStyle = '#BF5137';
+      ctx.fillRect(0, 0, W, H);
+      // thin darker edges, like a printed band
+      ctx.fillStyle = 'rgba(60,15,8,0.25)';
+      ctx.fillRect(0, 0, W, 6); ctx.fillRect(0, H - 6, W, 6);
+      ctx.fillStyle = '#2A1A14';
+      ctx.font = '500 96px "Martian Mono", monospace';
+      ctx.letterSpacing = '22px';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      // band wraps 360 degrees; u = 0.5 faces the camera
+      ctx.fillText('63°', W * 0.5, H * 0.54);
+      ctx.fillText('63°', W * 0.0, H * 0.54);
+      ctx.fillText('63°', W * 1.0, H * 0.54);
+      ctx.beginPath(); ctx.arc(W * 0.5 - 190, H * 0.54, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '500 52px "Martian Mono", monospace';
+      ctx.letterSpacing = '12px';
+      ctx.fillText('RED SHIFT', W * 0.25, H * 0.54);
+      ctx.fillText('RED SHIFT', W * 0.75, H * 0.54);
+      (window as any).__png = () => cv.toDataURL('image/png');
+      (window as any).__ready = true;
+    </script>
+  </body>
+</html>

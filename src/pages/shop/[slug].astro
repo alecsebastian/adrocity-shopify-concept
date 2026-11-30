@@ -1,0 +1,148 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, sauces, bundle, money, options, priceFor, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const isSauce = p.kind === 'sauce';
+const idx = isSauce ? sauces.findIndex((s) => s.slug === p.slug) : -1;
+const related = isSauce
+  ? [sauces[idx - 1], sauces[idx + 1]].filter(Boolean)
+  : [];
+const colour = isSauce ? p.colour : '#E0412B';
+const title = isSauce ? `${p.name}, ${p.reading}°` : p.name;
+const desc = isSauce
+  ? `${p.name}: ${p.tagline} ${p.leads.join(', ')}. Small-batch fermented hot sauce reading ${p.reading}° on the Ironbow scale. Concept product.`
+  : `${p.description} Concept product.`;
+---
+<Base title={title} description={desc} page="product" slug={p.slug}>
+  <article class="pdp" style={`--c:${colour}`} aria-labelledby="pdp-title">
+    <div class="pdp__stage">
+      <div class="pdp__viewer" data-viewer tabindex="0" role="img" aria-label={isSauce ? `${p.name} bottle in 3D. Drag, or use the left and right arrow keys, to turn it.` : 'All five bottles in 3D.'}>
+        <div class="pdp__anchor" data-pdp-anchor></div>
+        <img class="still" src={`/stills/${p.slug}.webp`} alt="" width="600" height="1200" />
+      </div>
+      <div class="pdp__tools">
+        <button type="button" class="chip" data-pdp-ir aria-pressed="false"><span class="swatch" style="--c:var(--ib-5)" aria-hidden="true"></span>Read in infrared</button>
+        {isSauce && <span class="mono pdp__hint" aria-hidden="true">Drag to turn</span>}
+      </div>
+    </div>
+
+    <div class="pdp__info">
+      <nav class="mono crumbs" aria-label="Breadcrumb"><a href="/shop/">Shop</a> <span aria-hidden="true">/</span> <span aria-current="page">{p.name}</span></nav>
+      {isSauce ? (
+        <p class="mono pdp__no">No. {p.no} <span aria-hidden="true">/</span> Heat {p.level} of 5 <span aria-hidden="true">/</span> Est. {p.shu} SHU</p>
+      ) : (
+        <p class="mono pdp__no">The set <span aria-hidden="true">/</span> {p.volume}</p>
+      )}
+      {isSauce && <p class="pdp__reading temp" aria-hidden="true">{p.reading}°</p>}
+      <h1 class="display pdp__title" id="pdp-title"><span class="split-line"><span>{p.name}</span></span></h1>
+      <p class="pdp__tagline">{p.tagline}</p>
+      {isSauce && (
+        <div class="pdp__scale" aria-label={`Heat ${p.level} of 5`}>
+          <span class="scale" style={`--c:${p.colour}`}>{[1, 2, 3, 4, 5].map((n) => <i class={n <= p.level ? 'on' : ''}></i>)}</span>
+          <span class="mono">{p.notes.join(' / ')}</span>
+        </div>
+      )}
+      <p class="pdp__desc">{p.description}</p>
+
+      <form class="buy" data-buy onsubmit="return false">
+        {isSauce ? (
+          <fieldset class="opts">
+            <legend class="mono">Size</legend>
+            {options.map((o, i) => (
+              <label class="opt">
+                <input type="radio" name="opt" value={o.id} checked={i === 0} />
+                <span class="opt__box">
+                  <span>{o.label}<span class="mono opt__vol"> {o.mult * 150} ml</span></span>
+                  <span class="num">{money(priceFor(p, o.id))}</span>
+                  {o.discount > 0 && <span class="mono opt__save">Save 10%</span>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <ul class="contains">
+            {sauces.map((s) => <li><span class="swatch" style={`--c:${s.colour}`} aria-hidden="true"></span>{s.name}<span class="mono">{s.reading}°</span></li>)}
+          </ul>
+        )}
+        <div class="buy__row">
+          <div class="stepper stepper--lg" role="group" aria-label="Quantity">
+            <button type="button" data-qty="-1" aria-label="Decrease quantity">&minus;</button>
+            <input class="qty" name="qty" type="number" inputmode="numeric" min="1" max="24" value="1" aria-label="Quantity" />
+            <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn buy__btn" data-add={p.slug}>
+            <span class="btn-label"><span>Add to cart <span data-buy-price>{money(isSauce ? p.price : p.price)}</span></span><span aria-hidden="true">Added to cart</span></span>
+          </button>
+        </div>
+        {!isSauce && <p class="mono buy__was">Usually {money(bundle.compareAt)} bought separately</p>}
+        <p class="buy__status" data-buy-status hidden>Added. <a class="link" href="/cart/" data-cart-open>View cart</a></p>
+      </form>
+
+      <div class="acc">
+        {isSauce && (
+          <details open>
+            <summary class="mono">Ingredients</summary>
+            <p>{p.ingredients}</p>
+          </details>
+        )}
+        {isSauce && (
+          <details>
+            <summary class="mono">Try it with</summary>
+            <ul class="pairs">{p.pairings.map((x) => <li>{x}</li>)}</ul>
+          </details>
+        )}
+        {isSauce && (
+          <details>
+            <summary class="mono">About the reading</summary>
+            <p>{p.name} reads {p.reading}° on the Ironbow scale, point {p.level} of 5. The scale is our own: it is the temperature our thermal camera shows for a freshly blended batch, which tracks the heat you taste closely enough to be useful. Scoville figures are estimates.</p>
+          </details>
+        )}
+        <details>
+          <summary class="mono">Shipping</summary>
+          <p>This is a concept store for a fictional brand. Nothing is sold and nothing ships. The checkout is a clearly marked demo that takes no payment and asks for no personal details.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+
+  {isSauce && (
+    <section class="sig wrap" aria-labelledby="sig-title" style={`--c:${p.colour}`}>
+      <div class="sig__art">
+        <canvas data-signature={p.slug} width="900" height="900" aria-hidden="true"></canvas>
+        <div class="sig__ring" aria-hidden="true"></div>
+      </div>
+      <div class="sig__copy">
+        <p class="eyebrow">Heat signature</p>
+        <h2 class="display sig__title" id="sig-title">Batch {String(p.seed * 7).padStart(3, '0')}, <em>as the camera saw it.</em></h2>
+        <p>Every label carries the thermal image of the batch inside it. The hottest point sits near the centre; each ring outward is a few degrees cooler. No two batches look alike, so no two labels do either.</p>
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="related wrap" aria-labelledby="rel-title">
+      <h2 class="mono" id="rel-title">Either side on the scale</h2>
+      <ul class="related__grid">
+        {related.map((r) => (
+          <li class="rcard" style={`--c:${r.colour}`}>
+            <a href={`/shop/${r.slug}/`}>
+              <div class="rcard__stage" data-related-anchor={r.slug}>
+                <img class="still" src={`/stills/${r.slug}.webp`} alt="" width="300" height="600" loading="lazy" />
+              </div>
+              <div>
+                <p class="mono">{r.reading < (isSauce ? p.reading : 0) ? 'Cooler' : 'Hotter'} <span aria-hidden="true">/</span> {r.reading}°</p>
+                <p class="display rcard__name">{r.name}</p>
+                <p class="rcard__tag">{r.tagline}</p>
+                <span class="link">View <span class="sr-only">{r.name}</span></span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

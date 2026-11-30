@@ -1,0 +1,46 @@
+---
+// Dev harness: every ingredient model in a grid, for look development. Stripped from production builds.
+// ?ir=1 shows them through the thermal camera.
+import '../../styles/fonts.css';
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Ingredient lookdev</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #EEE7DC; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <script>
+      import { Stage } from '../../client/gl/stage';
+      import { detectCaps } from '../../client/tier';
+      import { buildIngredient, SIZE, type IngredientKind } from '../../client/gl/ingredients/models';
+      import { thermalUniforms } from '../../client/gl/thermal';
+
+      const q = new URLSearchParams(location.search);
+      const stage = new Stage(document.getElementById('gl') as HTMLCanvasElement, detectCaps());
+      await stage.warm();
+      const kinds: IngredientKind[] = ['fresno', 'habanero', 'bonnet', 'reaper', 'morita', 'tomato', 'garlic', 'black-garlic', 'blood-orange', 'coffee', 'mustard', 'black-lime', 'umeboshi', 'turmeric'];
+      const cols = 5;
+      const cell = Math.min(stage.w / cols, stage.h / 3);
+      const objs = kinds.map((k, i) => {
+        const o = buildIngredient(k, i * 7 + 3, { value: 0.6 });
+        const x = (i % cols + 0.5) * (stage.w / cols);
+        const y = (Math.floor(i / cols) + 0.5) * (stage.h / 3);
+        stage.screenToWorld(x, y, 0, o.position);
+        o.scale.setScalar(cell * 0.62 * SIZE[k] * stage.wpp);
+        o.rotation.set(0.5, i, 0.3);
+        stage.add(o);
+        return o;
+      });
+      if (q.get('ir') === '1') thermalUniforms.uIrAll.value = 1;
+      const spin = q.get('spin') !== '0';
+      stage.attach({ update(t) { if (spin) objs.forEach((o, i) => (o.rotation.y = i + t * 0.5)); } });
+      (window as any).__ready = true;
+    </script>
+  </body>
+</html>

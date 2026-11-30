@@ -1,0 +1,72 @@
+---
+// Dev harness for look development. Stripped from production builds.
+import '../../styles/fonts.css';
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Bottle lookdev</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: var(--bg, #EEE7DC); }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <script>
+      import { Stage } from '../../client/gl/stage';
+      import { detectCaps } from '../../client/tier';
+      import { sauces } from '../../data/products';
+      import { thermalUniforms } from '../../client/gl/thermal';
+
+      const q = new URLSearchParams(location.search);
+      if (q.get('bg')) document.body.style.setProperty('--bg', q.get('bg') === 'none' ? 'transparent' : '#' + q.get('bg'));
+      if (q.get('bg') === 'none') document.documentElement.style.background = 'transparent';
+      const caps = detectCaps();
+      const stage = new Stage(document.getElementById('gl') as HTMLCanvasElement, caps);
+      await stage.warm();
+      const only = q.get('sku');
+      const list = only ? sauces.filter((s) => s.slug === only) : sauces;
+      const rot = parseFloat(q.get('rot') ?? '0');
+      const tilt = parseFloat(q.get('tilt') ?? '0');
+      const scale = parseFloat(q.get('scale') ?? (only ? '3.2' : '1.6'));
+      const bottles = list.map((s, i) => {
+        const b = stage.bottle(s.slug);
+        b.root.visible = true;
+        const gap = 1.05 * scale * 0.55;
+        b.root.position.set((i - (list.length - 1) / 2) * gap, -scale * 0.55 + parseFloat(q.get('y') ?? '0'), 0);
+        b.root.scale.setScalar(scale * 0.62);
+        b.spin.rotation.set(tilt, rot, 0);
+        stage.haloSources.push({ obj: b.spin, heat: s.heat, radius: 0.6 });
+        return b;
+      });
+      // ?fit=master: frame one bottle exactly like references/bottle/red-shift-front.png
+      // (896 x 1200, base at row 1168, top of the seal at row 70, centred).
+      if (q.get('fit') === 'master' && bottles.length === 1) {
+        const b = bottles[0];
+        const H = stage.h;
+        const base = stage.screenToWorld(stage.w / 2, (1168 / 1200) * H);
+        const top = stage.screenToWorld(stage.w / 2, (70 / 1200) * H);
+        b.root.scale.setScalar((top.y - base.y) / 1.85);
+        b.root.position.set(0, base.y, 0);
+        b.spin.rotation.set(0, rot, 0);
+      }
+      if (q.get('ir') === '1') thermalUniforms.uIrAll.value = 1;
+      const lens = q.get('lens');
+      if (lens) {
+        const [x, y, r] = lens.split(',').map(Number);
+        stage.setLens(x, y, r, 3);
+      }
+      const spin = q.get('spin') === '1';
+      stage.attach({
+        update(t) {
+          if (spin) bottles.forEach((b, i) => (b.spin.rotation.y = rot + t * 0.4 + i));
+        },
+      });
+      (window as any).__stage = stage;
+      (window as any).__ready = true;
+      console.log('tier', caps.tier, caps.gpu);
+    </script>
+  </body>
+</html>

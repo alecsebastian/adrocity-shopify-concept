@@ -1,0 +1,42 @@
+---
+import { svgWordmark, wordmarkDataUri } from './Svg';
+import { sauces } from '../data/products';
+---
+<footer class="site-footer" data-tone-section="dark">
+  <div class="footer-grid">
+    <div>
+      <p class="footer-statement">Small-batch hot sauce, read in infrared and sealed by hand.</p>
+    </div>
+    <div>
+      <h2>The scale</h2>
+      <ul>
+        {sauces.map((s) => <li><a href={`/shop/${s.slug}/`}>{s.name} <span class="mono footer-temp">{s.reading}°</span></a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>Store</h2>
+      <ul>
+        <li><a href="/shop/">Shop all</a></li>
+        <li><a href="/shop/full-spectrum/">The Full Spectrum</a></li>
+        <li><a href="/cart/">Cart</a></li>
+        <li><a href="/checkout/">Demo checkout</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Ironbow</h2>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/about/#process">Process</a></li>
+        <li><a href="/about/#credits">Credits</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-mark" data-footer-mark style={`--wordmark:${wordmarkDataUri}`}>
+    <Fragment set:html={svgWordmark} />
+    <div class="footer-mark__heat" aria-hidden="true"></div>
+  </div>
+  <div class="footer-base mono">
+    <p><strong>Concept project by Adrocity Studios</strong></p>
+    <p>Ironbow is a fictional brand. Nothing here is for sale.</p>
+  </div>
+</footer>

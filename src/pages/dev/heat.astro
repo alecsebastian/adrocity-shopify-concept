@@ -1,0 +1,89 @@
+---
+// Heat response prototype. Stripped from production builds.
+// Three bottles at 18°, 63° and 99°. ?deg=NN shows one bottle at any reading; ?t=seconds freezes time.
+import '../../styles/fonts.css';
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Heat prototype</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0713; color: #eee7dc; font: 12px/1.4 'Martian Mono', monospace; overflow: hidden; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+      .labels { position: fixed; left: 0; right: 0; bottom: 9vh; display: flex; justify-content: space-around; z-index: 2; letter-spacing: 0.14em; }
+      .ui { position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 2; display: flex; gap: 14px; align-items: center; }
+      .ui input { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <div class="labels" data-labels></div>
+    <div class="ui" data-ui hidden>
+      <input type="range" min="18" max="99" step="1" value="99" data-deg aria-label="Reading" />
+      <span data-read></span>
+    </div>
+    <script>
+      import { Stage } from '../../client/gl/stage';
+      import { detectCaps } from '../../client/tier';
+      import { Heat, hazeFor, embersFor } from '../../client/gl/fx/heat';
+      import { sauces } from '../../data/products';
+      import { DIM } from '../../client/gl/bottle/geometry';
+
+      const q = new URLSearchParams(location.search);
+      const stage = new Stage(document.getElementById('gl') as HTMLCanvasElement, detectCaps());
+      await stage.warm();
+      const single = q.get('deg');
+      const picks = single ? [sauces[4]] : [sauces[0], sauces[2], sauces[4]];
+      const degs = single ? [Number(single)] : picks.map((s) => s.reading);
+      const ui = document.querySelector('[data-ui]') as HTMLElement;
+      const slider = document.querySelector('[data-deg]') as HTMLInputElement;
+      const read = document.querySelector('[data-read]') as HTMLElement;
+      if (single) {
+        ui.hidden = false;
+        slider.value = single;
+        slider.addEventListener('input', () => (degs[0] = Number(slider.value)));
+      }
+      const labels = document.querySelector('[data-labels]') as HTMLElement;
+      const heats = picks.map((s, i) => {
+        const b = stage.bottle(s.slug);
+        b.root.visible = true;
+        const h = new Heat(stage);
+        stage.add(h.embers);
+        if (!h.refract) stage.add(h.hazeMesh);
+        stage.post.add((r) => h.post(r));
+        if (!single) {
+          const l = document.createElement('span');
+          l.textContent = `${s.reading}°  ${s.name}`;
+          labels.appendChild(l);
+        }
+        return { b, h, s, i };
+      });
+      const frozen = q.get('t');
+      stage.attach({
+        update(t, dt) {
+          const T = frozen ? Number(frozen) : t;
+          const n = heats.length;
+          for (const { b, h, i } of heats) {
+            // bottle box in CSS px
+            const hPx = stage.h * 0.62;
+            const cx = (stage.w * (i + 0.5)) / n;
+            const top = stage.h * 0.2;
+            const base = stage.screenToWorld(cx, top + hPx);
+            b.root.position.copy(base);
+            b.root.scale.setScalar((hPx * stage.wpp) / DIM.height);
+            b.spin.rotation.set(0, 0, 0);
+            const w = hPx * 0.25;
+            const left = (stage.w * i) / n;
+            h.set({ cx, top, w, h: hPx, ceiling: 8, left, right: left + stage.w / n }, degs[i]);
+            h.update(T, frozen ? 1 / 60 : dt);
+          }
+          if (single) read.textContent = `${degs[0]}°  haze ${hazeFor(degs[0]).toFixed(2)}  embers ${embersFor(degs[0]).toFixed(2)}`;
+        },
+      });
+      // embers need a little time to be born; with ?t frozen, run the sim forward a bit first
+      (window as any).__ready = true;
+    </script>
+  </body>
+</html>

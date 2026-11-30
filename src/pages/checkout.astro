@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Demo checkout" description="A demonstration checkout for the Ironbow concept store. It takes no payment and collects no personal data." page="checkout" noindex>
+  <section class="checkout page-top wrap" aria-labelledby="co-title">
+    <div class="co-banner" role="note">
+      <strong class="mono">Demo checkout</strong>
+      <span>This is a concept store for a fictional brand. Nothing here takes payment, nothing ships, and there are no fields for your name, address, email or card. Your cart never leaves this browser.</span>
+    </div>
+
+    <div class="co-grid" data-co>
+      <div class="co-main">
+        <h1 class="display co-title" id="co-title"><span class="split-line"><span>Checkout</span></span></h1>
+
+        <ol class="co-steps mono" aria-label="Checkout steps">
+          <li class="is-on" data-co-step-label="1"><span>01</span> Review</li>
+          <li data-co-step-label="2"><span>02</span> Delivery</li>
+          <li data-co-step-label="3"><span>03</span> Confirm</li>
+        </ol>
+
+        <section class="co-panel" data-co-step="1" aria-labelledby="co-review">
+          <h2 class="co-h" id="co-review">Review your order</h2>
+          <div data-co-lines></div>
+          <div class="co-actions">
+            <a class="link" href="/cart/">Edit cart</a>
+            <button type="button" class="btn" data-co-next="2">Continue <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="co-panel" data-co-step="2" aria-labelledby="co-delivery" hidden>
+          <h2 class="co-h" id="co-delivery">How fast should it not arrive?</h2>
+          <fieldset class="opts">
+            <legend class="sr-only">Delivery speed (demo)</legend>
+            <label class="opt"><input type="radio" name="ship" value="standard" checked /><span class="opt__box"><span>Standard <span class="mono opt__vol">3 to 5 days, in theory</span></span><span class="num">$0</span></span></label>
+            <label class="opt"><input type="radio" name="ship" value="express" /><span class="opt__box"><span>Express <span class="mono opt__vol">next day, also in theory</span></span><span class="num">$0</span></span></label>
+            <label class="opt"><input type="radio" name="ship" value="collect" /><span class="opt__box"><span>Collect from the kitchen <span class="mono opt__vol">it does not exist</span></span><span class="num">$0</span></span></label>
+          </fieldset>
+          <p class="co-note">There is no address step on purpose. A demo has no business asking where you live.</p>
+          <div class="co-actions">
+            <button type="button" class="link" data-co-next="1">Back</button>
+            <button type="button" class="btn" data-co-next="3">Continue <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="co-panel" data-co-step="3" aria-labelledby="co-confirm" hidden>
+          <h2 class="co-h" id="co-confirm">Place a demo order</h2>
+          <p>Pressing the button below simulates an order. No payment is requested or taken and nothing is sent anywhere. Your cart will be emptied so you can try it again.</p>
+          <div class="co-actions">
+            <button type="button" class="link" data-co-next="2">Back</button>
+            <button type="button" class="btn" data-co-place>Place demo order <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="co-panel co-done" data-co-step="done" aria-labelledby="co-done" hidden tabindex="-1">
+          <p class="mono co-done__ref" data-co-ref>Demo order</p>
+          <h2 class="display co-done__title" id="co-done">Reading taken. <em>Nothing charged.</em></h2>
+          <p>That was a demonstration. No money moved, no bottles left a kitchen that does not exist, and nothing about you was recorded.</p>
+          <div class="co-actions"><a class="btn" href="/shop/">Back to the spectrum <span class="arrow" aria-hidden="true">→</span></a><a class="link" href="/">Home</a></div>
+        </section>
+
+        <div class="co-empty" data-co-empty hidden>
+          <p class="display">Nothing to check out yet.</p>
+          <a class="btn" href="/shop/">Shop the spectrum <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="summary co-sum" aria-labelledby="co-sum-title" data-co-sum>
+        <h2 class="mono" id="co-sum-title">Order summary</h2>
+        <div class="sum-row"><span>Items</span><span class="mono" data-co-count>0</span></div>
+        <div class="sum-row"><span>Delivery</span><span class="mono" data-co-ship>Standard (demo)</span></div>
+        <div class="sum-row"><span>Payment</span><span class="mono">None, it is a demo</span></div>
+        <hr class="rule" />
+        <div class="sum-row"><span>Total</span><span class="num" data-co-total>$0</span></div>
+        <p class="mono co-sum__note">Amount shown for realism. You will not be charged.</p>
+      </aside>
+    </div>
+  </section>
+</Base>

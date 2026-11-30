@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.vercel
+.DS_Store
+screens/tmp
+
+# review screenshots are regenerable working output; keep only the before/after comparison sheets
+screens/review/*
+!screens/review/compare-*.png

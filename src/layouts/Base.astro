@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import '../styles/home.css';
+import '../styles/pages.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import { svgMarkSmall } from '../components/Svg';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'home' | 'shop' | 'product' | 'cart' | 'checkout' | 'about' | 'notfound';
+  tone?: 'light' | 'dark';
+  slug?: string;
+  image?: string;
+  noindex?: boolean;
+}
+const { title, description, page, tone = 'light', slug, image = '/og/ironbow.jpg', noindex = false } = Astro.props;
+const fullTitle = page === 'home' ? title : `${title} | Ironbow`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL(image, Astro.site).toString();
+---
+<!doctype html>
+<html lang="en" data-tone={tone} data-tier="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={tone === 'dark' ? '#0B0713' : '#EEE7DC'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ironbow (concept)" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/kalnia.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced');
+        try {
+          if (sessionStorage.getItem('ib-visited')) d.classList.add('no-loader');
+          sessionStorage.setItem('ib-visited', '1');
+        } catch (e) {}
+        if (/[?&]lite\b/.test(location.search)) d.setAttribute('data-tier', 'lite');
+      })();
+    </script>
+  </head>
+  <body data-page={page} data-slug={slug}>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="loader" data-loader aria-hidden="true">
+      <div class="loader__inner">
+        <div class="loader__mark"><Fragment set:html={svgMarkSmall} /></div>
+        <p class="mono">Calibrating sensor</p>
+        <div class="loader__bar"><span data-loader-bar></span></div>
+      </div>
+    </div>
+    <Header page={page} />
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="lens-hud" data-lens-hud aria-hidden="true">
+      <div class="lens-hud__ring" data-lens-ring>
+        <svg viewBox="0 0 200 200">
+          <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.9">
+            <path d="M100 0v14M100 186v14M0 100h14M186 100h14" />
+            <path d="M94 100h12M100 94v12" />
+          </g>
+        </svg>
+      </div>
+      <div class="lens-hud__read" data-lens-read><strong>21.4°</strong>Ambient</div>
+    </div>
+    <main id="main" tabindex="-1" data-page={page} data-slug={slug} data-title={fullTitle} data-description={description} data-tone={tone}>
+      <slot />
+    </main>
+    <Footer />
+    <CartDrawer />
+    <div class="route-bar" data-route-bar aria-hidden="true"></div>
+    <div class="sr-only" aria-live="polite" data-announcer></div>
+    <script>
+      import '../client/main';
+    </script>
+  </body>
+</html>

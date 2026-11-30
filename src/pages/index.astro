@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import { sauces, bundle, money } from '../data/products';
+import { svgMarkSmall } from '../components/Svg';
+// heat response strength for a reading (mirrors hazeFor in client/gl/fx/heat.ts)
+const heatOf = (d: number) => (d <= 18 ? 0 : d <= 63 ? 0.45 * Math.pow((d - 18) / 45, 1.6) : 0.45 + 0.55 * Math.min(1, (d - 63) / 36)).toFixed(3);
+const hero = sauces[2];
+---
+<Base
+  title="Ironbow: small-batch hot sauce, read in infrared"
+  description="Ironbow is a concept hot sauce brand. Five fermented sauces, each read with a thermal camera and named for the result, from 18° to 99°."
+  page="home"
+>
+  <!-- 01 HERO: visible light -->
+  <section class="hero" data-tone-section="light" data-section="hero" aria-labelledby="hero-title">
+    <h1 class="hero__title display" id="hero-title">
+      <span class="split-line"><span>Every sauce</span></span>
+      <span class="split-line"><span>has a heat</span></span>
+      <span class="split-line"><span>signature.</span></span>
+    </h1>
+    <div class="hero__stage" data-anchor="hero" aria-hidden="true">
+      <img class="still" src={`/stills/${hero.slug}.webp`} alt="" width="600" height="1200" />
+    </div>
+    <p class="hero__tag mono" aria-hidden="true">
+      <span>No. {hero.no}</span><span>{hero.name}</span><span>{hero.reading}°</span>
+    </p>
+    <div class="hero__intro">
+      <p class="lede">Small-batch fermented hot sauce, read with a thermal camera and named for the result. Five sauces, from a gentle 18° to a properly dangerous 99°.</p>
+      <div class="hero__ctas">
+        <a class="btn" href="/shop/">Shop the spectrum <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="link" href="#spectrum">See the scale</a>
+      </div>
+    </div>
+    <p class="hero__hint mono" aria-hidden="true">
+      <span class="hero__hint-dot"></span>
+      <span class="when-fine">Move the lens to read the heat</span>
+      <span class="when-touch">Drag the lens to read the heat</span>
+    </p>
+  </section>
+
+  <!-- 02 THE FLIP: the lens dilates and the world goes infrared -->
+  <section class="flip above" data-tone-section="dark" data-section="flip" aria-labelledby="flip-title">
+    <div class="flip__sticky">
+      <p class="eyebrow">Infrared</p>
+      <h2 class="flip__title display" id="flip-title">
+        <span class="split-line"><span>Most labels tell</span></span>
+        <span class="split-line"><span>you how hot.</span></span>
+        <span class="split-line"><span><em>Ours show you.</em></span></span>
+      </h2>
+      <p class="flip__body">Every batch is read with a thermal camera before it is bottled, and every sauce is named for its reading. The colour of the wax is the colour the camera saw.</p>
+    </div>
+  </section>
+
+  <!-- 03 THE SPECTRUM: five readings on the arc -->
+  <section class="spectrum" id="spectrum" data-tone-section="dark" data-section="spectrum" aria-labelledby="spectrum-title">
+    <header class="spectrum__head wrap">
+      <p class="eyebrow">The Ironbow scale</p>
+      <h2 class="display spectrum__title" id="spectrum-title">Five readings, <em>18° to 99°</em></h2>
+    </header>
+    <div class="spectrum__body">
+      <div class="spectrum__stage" aria-hidden="true">
+        <div class="spectrum__anchor" data-anchor="spectrum"></div>
+        <ol class="spectrum__dial" data-dial>
+          {sauces.map((s) => <li style={`--c:${s.colour}`}><span class="mono">{s.reading}°</span></li>)}
+        </ol>
+      </div>
+      <ol class="spectrum__steps">
+        {sauces.map((s, i) => (
+          <li class="step" data-step={i} data-slug={s.slug} style={`--c:${s.colour};--heat:${heatOf(s.reading)}`}>
+            <article class="step__card" aria-labelledby={`step-${s.slug}`}>
+              <p class="mono step__no">No. {s.no} <span aria-hidden="true">/</span> Heat {s.level} of 5</p>
+              <p class="step__reading temp" aria-hidden="true"><span data-count={s.reading}>{s.reading}</span>°</p>
+              <h3 class="display step__name" id={`step-${s.slug}`}>{s.name}</h3>
+              <p class="step__tag">{s.tagline} {s.description.split('. ')[0]}.</p>
+              <ul class="step__leads">
+                {s.leads.map((l) => <li class="chip">{l}</li>)}
+              </ul>
+              <div class="step__buy">
+                <p class="num step__price">{money(s.price)}<span class="mono"> / {s.volume}</span></p>
+                <button class="btn" type="button" data-add={s.slug}>
+                  <span class="btn-label"><span>Add to cart</span><span aria-hidden="true">Added</span></span>
+                </button>
+                <a class="link" href={`/shop/${s.slug}/`}>Details<span class="sr-only"> for {s.name}</span></a>
+              </div>
+              <img class="still step__still" src={`/stills/${s.slug}.webp`} alt="" width="300" height="600" loading="lazy" />
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 04 THE DIP: sealed by hand -->
+  <section class="dip" data-tone-section="light" data-section="dip" aria-labelledby="dip-title">
+    <div class="dip__sticky">
+      <div class="dip__stage" data-anchor="dip" aria-hidden="true">
+        <img class="still" src="/stills/afterglow.webp" alt="" width="600" height="1200" loading="lazy" />
+      </div>
+      <div class="dip__copy">
+        <p class="eyebrow">Sealed by hand</p>
+        <h2 class="display dip__title" id="dip-title">
+          <span class="split-line"><span>If it drips,</span></span>
+          <span class="split-line"><span><em>it's real.</em></span></span>
+        </h2>
+        <p class="dip__body">Every cap is dipped in wax the colour of its reading, one bottle at a time, at roughly 80 bottles an hour on a good day. No two seals land the same way, so no two bottles look the same.</p>
+        <ol class="dip__steps mono" aria-label="How a seal is made">
+          <li data-dip-step="0"><span>01</span> Invert</li>
+          <li data-dip-step="1"><span>02</span> Dip</li>
+          <li data-dip-step="2"><span>03</span> Lift and let it run</li>
+          <li data-dip-step="3"><span>04</span> Set</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 PROCESS -->
+  <section class="process wrap" data-tone-section="light" aria-labelledby="process-title">
+    <header class="process__head">
+      <p class="eyebrow">Six weeks, four steps</p>
+      <h2 class="display process__title" id="process-title">Slow sauce, <em>fast heat.</em></h2>
+    </header>
+    <div class="process__splash" data-anchor="splash" aria-hidden="true"></div>
+    <ol class="process__grid">
+      <li class="process__item reveal">
+        <span class="process__num num">01</span>
+        <h3 class="mono">Grow</h3>
+        <p>Chillies come in ripe from two small growers, picked the week we ferment them. Nothing frozen, nothing powdered.</p>
+      </li>
+      <li class="process__item reveal">
+        <span class="process__num num">02</span>
+        <h3 class="mono">Ferment</h3>
+        <p>Six weeks in stoneware crocks under brine. The heat rounds out, the fruit comes forward and the sauce gets its tang without much vinegar.</p>
+      </li>
+      <li class="process__item reveal">
+        <span class="process__num num">03</span>
+        <h3 class="mono">Read</h3>
+        <p>Each batch goes under the thermal camera before bottling. The reading sets the name, the colour of the wax and the number on the label.</p>
+      </li>
+      <li class="process__item reveal">
+        <span class="process__num num">04</span>
+        <h3 class="mono">Seal</h3>
+        <p>Bottled, capped and dipped by hand in wax the colour of the reading. The number goes on a band around the neck.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 06 THE FULL SPECTRUM -->
+  <section class="bundle" data-tone-section="dark" data-section="bundle" aria-labelledby="bundle-title">
+    <div class="bundle__inner wrap">
+      <div class="bundle__copy">
+        <p class="eyebrow">The set</p>
+        <h2 class="display bundle__title" id="bundle-title">The Full <em>Spectrum</em></h2>
+        <p class="lede">{bundle.description}</p>
+        <div class="bundle__buy">
+          <p class="num bundle__price">{money(bundle.price)} <s class="mono">{money(bundle.compareAt)}</s></p>
+          <button class="btn" type="button" data-add={bundle.slug}>
+            <span class="btn-label"><span>Add the set</span><span aria-hidden="true">Added</span></span>
+          </button>
+          <a class="link" href={`/shop/${bundle.slug}/`}>Details<span class="sr-only"> for the Full Spectrum set</span></a>
+        </div>
+      </div>
+      <div class="bundle__row" data-anchor="bundle" aria-hidden="true">
+        <img class="still" src="/stills/full-spectrum.webp" alt="" width="1200" height="600" loading="lazy" />
+      </div>
+    </div>
+    <div class="bundle__mark" aria-hidden="true"><Fragment set:html={svgMarkSmall} /></div>
+  </section>
+</Base>

@@ -1,0 +1,40 @@
+// Mobile chrome checks (dock, bottom-sheet cart, menu, overflow): node scripts/flow-mobile.mjs <screenshot dir>
+import { chromium } from 'playwright';
+const out = process.argv[2];
+const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+const ok = (c, m) => console.log((c ? 'PASS  ' : 'FAIL  ') + m);
+await p.goto('http://127.0.0.1:4321/shop/red-shift/');
+await p.waitForFunction(() => window.__ironbow?.ready, null, { timeout: 30000 });
+const dock = await p.$('[data-dock]');
+const db = await dock.boundingBox();
+ok(db.y + db.height <= 844 && db.y > 844 - 110, `dock sits at the bottom (y=${Math.round(db.y)})`);
+await p.locator('button[data-add], [data-buy] button').first().tap().catch(() => {});
+await p.waitForTimeout(600);
+await p.locator('[data-dock] .cart-link').tap();
+await p.waitForTimeout(900);
+const panel = await p.$eval('.drawer__panel', (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, open: e.closest('.drawer').classList.contains('is-open') }; });
+ok(panel.open && Math.round(panel.bottom) >= 843 && panel.top > 60, `cart opens as a bottom sheet (top=${Math.round(panel.top)})`);
+await p.screenshot({ path: `${out}/m-drawer.png` });
+await p.keyboard.press('Escape');
+await p.waitForTimeout(800);
+await p.locator('[data-menu-toggle]').tap();
+await p.waitForTimeout(900);
+ok(await p.$eval('[data-menu]', (e) => e.classList.contains('is-open')), 'menu opens from the dock');
+const dockVisible = await p.$eval('[data-dock]', (e) => { const r = e.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width * 0.65, r.top + r.height / 2); return !!el?.closest('[data-dock]'); });
+ok(dockVisible, 'dock stays on top of the open menu (can close it)');
+await p.screenshot({ path: `${out}/m-menu.png` });
+await p.locator('[data-menu-toggle]').tap();
+await p.waitForTimeout(900);
+ok(!(await p.$eval('[data-menu]', (e) => e.classList.contains('is-open'))), 'menu closes from the dock');
+await p.locator('[data-ir-toggle]').tap();
+ok((await p.getAttribute('[data-ir-toggle]', 'aria-pressed')) === 'true', 'infrared toggles from the dock');
+for (const u of ['/', '/shop/', '/shop/red-shift/', '/about/', '/cart/', '/checkout/']) {
+  await p.goto('http://127.0.0.1:4321' + u); await p.waitForTimeout(800);
+  const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ok(o <= 0, `no sideways scroll on ${u} (${o}px)`);
+}
+console.log(errs.length ? errs.join('\n') : 'no page errors');
+await b.close();

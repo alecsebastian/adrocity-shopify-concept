@@ -1,0 +1,219 @@
+---
+// Dev-only: paints the Red Shift label for the Blender bottle study (stripped from builds).
+import '../../styles/fonts.css';
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Label study</title>
+    <style>
+      body { margin: 0; background: #333; }
+      canvas { display: block; width: 100%; height: auto; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import { sauces } from '../../data/products';
+      import { makeField, mulberry32 } from '../../client/signature';
+      import { sampleIronbow } from '../../client/ramp';
+      import wordmarkSvg from '../../assets/brand/ironbow-wordmark.svg?raw';
+      import markSvg from '../../assets/brand/ironbow-mark-small.svg?raw';
+
+      const q = new URLSearchParams(location.search);
+      const s = sauces.find((x) => x.slug === (q.get('sku') ?? 'red-shift'))!;
+      // label covers ARC degrees of the bottle; u = 0.5 is the front centre
+      const ARC = 300;
+      const W = parseInt(q.get('w') ?? '4096', 10);
+      const ASPECT = parseFloat(q.get('aspect') ?? '1.84'); // arc length / label height
+      const H = Math.round(W / ASPECT);
+      const cv = document.getElementById('c') as HTMLCanvasElement;
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext('2d')!;
+
+      await Promise.all([
+        document.fonts.load('400 100px Kalnia'),
+        document.fonts.load('700 100px Kalnia'),
+        document.fonts.load('500 20px "Martian Mono"'),
+        document.fonts.load('400 20px "Host Grotesk"'),
+      ]);
+
+      const PAPER = '#E2DBCA';
+      const INK = '#2A1A14'; // warm near-black brown, as in the reference
+      const RULE = s.colour === '#E0412B' ? '#BF5137' : s.colour; // muted terracotta
+      // u: fraction around the label; the visible front is roughly u 0.2..0.8
+      const deg = W / ARC; // px per degree
+      const cx = W / 2;
+      const front = 180 * deg; // px across the visible half
+      const fu = H / 1000; // design unit: label height = 1000 units
+      void front;
+
+      // paper + fibres
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, W, H);
+      const rnd = mulberry32(7);
+      for (let i = 0; i < 14000; i++) {
+        const x = rnd() * W, y = rnd() * H, l = (4 + rnd() * 18) * (W / 4096), a = rnd() * Math.PI;
+        ctx.strokeStyle = rnd() > 0.5 ? 'rgba(120,96,70,0.06)' : 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1.1 * (W / 4096);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+      }
+
+      // terracotta rules, full bleed
+      ctx.fillStyle = RULE;
+      ctx.fillRect(0, 0, W, H * 0.026);
+      ctx.fillRect(0, H * 0.972, W, H * 0.028);
+
+      const mono = (px: number, w = 500) => `${w} ${px * fu}px "Martian Mono", monospace`;
+      const ls = (v: number) => (ctx.letterSpacing = `${v * fu}px`);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = INK;
+
+      // eyebrow
+      ctx.textAlign = 'center';
+      ctx.font = mono(15);
+      ls(4);
+      ctx.fillText('SMALL-BATCH FERMENTED HOT SAUCE', cx, H * 0.075);
+
+      // wordmark
+      const d = /\sd="([^"]+)"/.exec(wordmarkSvg)![1];
+      const vb = /viewBox="([^"]+)"/.exec(wordmarkSvg)![1].split(/\s+/).map(Number);
+      const ww = 400 * fu;
+      const sc = ww / vb[2];
+      ctx.save();
+      ctx.translate(cx - ww / 2, H * 0.104);
+      ctx.scale(sc, sc);
+      ctx.translate(-vb[0], -vb[1]);
+      ctx.fill(new Path2D(d), 'evenodd');
+      ctx.restore();
+
+      // heat signature: smooth, blurred, no contour lines (as on the master)
+      const R = 172 * fu;
+      const sigX = cx - 12 * fu;
+      const sigY = H * 0.47;
+      const f = makeField(s.seed, s.level);
+      const n = 220;
+      const sm = document.createElement('canvas');
+      sm.width = sm.height = n;
+      const sctx = sm.getContext('2d')!;
+      const img = sctx.createImageData(n, n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        // stretch horizontally a touch and lift the core, like the reference blob
+        const v = Math.min(1, f(0.5 + (i / n - 0.5) * 0.92, 0.5 + (j / n - 0.5) * 1.12) * 1.08);
+        const [r, g, b] = sampleIronbow(v);
+        const o = (j * n + i) * 4;
+        img.data[o] = r * 255; img.data[o + 1] = g * 255; img.data[o + 2] = b * 255; img.data[o + 3] = 255;
+      }
+      sctx.putImageData(img, 0, 0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sigX, sigY, R, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.filter = `blur(${R * 0.035}px) saturate(1.05)`;
+      ctx.drawImage(sm, sigX - R * 1.05, sigY - R * 1.05, R * 2.1, R * 2.1);
+      ctx.filter = 'none';
+      // printed dot gain: faint grain over the image
+      for (let i = 0; i < 9000; i++) {
+        ctx.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},0.05)`;
+        ctx.fillRect(sigX - R + rnd() * 2 * R, sigY - R + rnd() * 2 * R, 1.5 * fu, 1.5 * fu);
+      }
+      ctx.restore();
+      // ring + ticks
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3 * fu;
+      ctx.beginPath(); ctx.arc(sigX, sigY, R + 4 * fu, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2.4 * fu;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const l = i % 6 === 0 ? 22 : 9;
+        ctx.beginPath();
+        ctx.moveTo(sigX + Math.cos(a) * (R + 8 * fu), sigY + Math.sin(a) * (R + 8 * fu));
+        ctx.lineTo(sigX + Math.cos(a) * (R + (8 + l) * fu), sigY + Math.sin(a) * (R + (8 + l) * fu));
+        ctx.stroke();
+      }
+      // horizontal crosshair arms
+      ctx.beginPath();
+      ctx.moveTo(sigX - R - 70 * fu, sigY); ctx.lineTo(sigX - R - 22 * fu, sigY);
+      ctx.moveTo(sigX + R + 22 * fu, sigY); ctx.lineTo(sigX + R + 70 * fu, sigY);
+      ctx.stroke();
+
+      // reading label, top left of the lens
+      ctx.textAlign = 'left';
+      ctx.font = mono(12);
+      ls(1.5);
+      ctx.fillText('READING', sigX - R - 90 * fu, sigY - R * 0.82);
+      ctx.fillText(`No. ${s.no}`, sigX - R - 90 * fu, sigY - R * 0.82 + 18 * fu);
+
+      // 63°, bold, bottom right of the lens
+      ctx.font = `700 ${76 * fu}px Kalnia, serif`;
+      ls(-2);
+      ctx.fillText(`${s.reading}°`, sigX + R * 0.84, sigY + R * 1.04);
+
+      // name
+      ctx.textAlign = 'center';
+      ctx.font = `300 ${110 * fu}px Kalnia, serif`;
+      ls(-2);
+      ctx.fillText(s.name, cx, H * 0.845);
+
+      // leads, three across
+      ctx.font = mono(11.5);
+      ls(1.6);
+      const leads = ['FERMENTED HABANERO', 'ROASTED TOMATO', 'GARLIC'];
+      [-1, 0, 1].forEach((k, i) => ctx.fillText(leads[i], cx + k * 205 * fu, H * 0.9));
+
+      // bottom row
+      const rowY = H * 0.945;
+      ctx.textAlign = 'left';
+      ctx.fillText('150 ML', cx - 290 * fu, rowY);
+      ctx.textAlign = 'right';
+      ctx.fillText(`EST. ${s.shu} SHU`, cx + 290 * fu, rowY);
+      const sw = 22 * fu, gap = 5 * fu, sx = cx - (5 * sw + 4 * gap) / 2;
+      for (let i = 0; i < 5; i++) {
+        if (i < s.level) {
+          const [r, g, b] = sampleIronbow(0.3 + i * 0.165);
+          ctx.fillStyle = `rgb(${r * 255},${g * 255},${b * 255})`;
+          ctx.fillRect(sx + i * (sw + gap), rowY - 11 * fu, sw, 11 * fu);
+        }
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2 * fu;
+        ctx.strokeRect(sx + i * (sw + gap), rowY - 11 * fu, sw, 11 * fu);
+      }
+      ctx.fillStyle = INK;
+
+      // side panels: thin rules at roughly +-80 degrees, text beyond
+      const rl = cx - 60 * deg, rr = cx + 60 * deg;
+      ctx.fillRect(rl, H * 0.06, 2 * fu, H * 0.88);
+      ctx.fillRect(rr, H * 0.06, 2 * fu, H * 0.88);
+      const para = (title: string, body: string, x: number, y: number, w: number) => {
+        ctx.textAlign = 'left';
+        ctx.font = mono(11, 700); ls(1.5);
+        ctx.fillText(title, x, y);
+        ctx.font = `400 ${15 * fu}px "Host Grotesk", sans-serif`; ls(0);
+        let line = '', yy = y + 24 * fu;
+        for (const word of body.split(' ')) {
+          const t = line ? line + ' ' + word : word;
+          if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, yy); line = word; yy += 19 * fu; } else line = t;
+        }
+        if (line) ctx.fillText(line, x, yy);
+        return yy + 36 * fu;
+      };
+      let y = para('INGREDIENTS', s.ingredients, rr + 24 * fu, H * 0.12, 280 * fu);
+      y = para('THE READING', `Every batch is read with a thermal camera before bottling. ${s.name} reads ${s.reading}° on our scale.`, rr + 24 * fu, y, 280 * fu);
+      // barcode
+      let bx = rr + 24 * fu;
+      const br = mulberry32(s.seed + 99);
+      while (bx < rr + 230 * fu) { const bw = (br() > 0.6 ? 5 : 2.2) * fu; ctx.fillRect(bx, y, bw, 64 * fu); bx += bw + (br() > 0.5 ? 4 : 2.2) * fu; }
+      ctx.font = mono(10); ls(1.2);
+      ctx.fillText('CONCEPT PRODUCT. NOT FOR SALE.', rr + 24 * fu, y + 88 * fu);
+      para('KEEP', 'Shake well. Refrigerate after opening and use within three months.', rl - 310 * fu, H * 0.12, 280 * fu);
+      const mk = /\sd="([^"]+)"/.exec(markSvg)![1];
+      const mvb = /viewBox="([^"]+)"/.exec(markSvg)![1].split(/\s+/).map(Number);
+      ctx.save(); ctx.translate(rl - 310 * fu, H * 0.42); ctx.scale((64 * fu) / mvb[2], (64 * fu) / mvb[2]); ctx.fill(new Path2D(mk), 'evenodd'); ctx.restore();
+
+      (window as any).__png = () => cv.toDataURL('image/png');
+      (window as any).__ready = true;
+    </script>
+  </body>
+</html>

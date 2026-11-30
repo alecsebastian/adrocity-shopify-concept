@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Cart" description="Your Ironbow cart. A concept store: nothing is sold." page="cart" noindex>
+  <section class="cartpage page-top wrap" aria-labelledby="cart-title">
+    <header class="cartpage__head">
+      <p class="eyebrow">Cart</p>
+      <h1 class="display cartpage__title" id="cart-title"><span class="split-line"><span>Your reading</span></span></h1>
+    </header>
+    <div class="cartpage__grid">
+      <div class="cartpage__lines" data-page-lines>
+        <noscript><p>The cart needs JavaScript to remember what you add.</p></noscript>
+      </div>
+      <aside class="summary" data-summary aria-labelledby="sum-title" hidden>
+        <h2 class="mono" id="sum-title">Summary</h2>
+        <div class="sum-row"><span>Bottles</span><span class="mono" data-sum-bottles>0</span></div>
+        <div class="sum-row"><span>Cart heat</span><span class="mono" data-sum-heat>0°</span></div>
+        <div class="drawer__heat" aria-hidden="true"><span data-sum-heatbar></span></div>
+        <div class="sum-row"><span>Shipping</span><span class="mono">Demo, free</span></div>
+        <hr class="rule" />
+        <div class="sum-row"><span>Subtotal</span><span class="num" data-sum-total>$0</span></div>
+        <a class="btn btn--block" href="/checkout/">Demo checkout <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="demo-flag"><span aria-hidden="true">●</span><span>Concept store. The checkout is a demo: no payment, no personal details.</span></p>
+      </aside>
+    </div>
+  </section>
+</Base>
